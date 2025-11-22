@@ -1,0 +1,190 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    position: relative;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Sizes */
+.btn-small {
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--font-size-sm);
+    min-height: 32px;
+}
+
+.btn-medium {
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-base);
+    min-height: 40px;
+}
+
+.btn-large {
+    padding: var(--spacing-4) var(--spacing-6);
+    font-size: var(--font-size-lg);
+    min-height: 48px;
+}
+
+.btn-full-width {
+    width: 100%;
+}
+
+/* Variants */
+.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-700));
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-primary-700), var(--color-primary-800));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary {
+    background-color: var(--color-neutral-100);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-medium);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-neutral-200);
+    border-color: var(--color-border-dark);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--color-error-500), var(--color-error-600));
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-error-600), var(--color-error-700));
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+}
+
+.btn-ghost {
+    background-color: transparent;
+    color: var(--color-primary-600);
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-primary-50);
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: var(--color-primary-600);
+    border: 2px solid var(--color-primary-500);
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: var(--color-primary-50);
+    border-color: var(--color-primary-600);
+}
+
+/* Auth Buttons - Special styling for authentication pages */
+.btn-auth {
+    background-color: transparent;
+    color: var(--color-primary-600);
+    border: 2px solid var(--color-primary-500);
+    border-radius: var(--radius-xl);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-3) var(--spacing-8);
+    transition: all var(--transition-base);
+}
+
+.btn-auth:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-700));
+    color: var(--color-text-inverse);
+    border-color: var(--color-primary-600);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
+}
+
+.btn-auth:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(147, 51, 234, 0.2);
+}
+
+.btn-auth-secondary {
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    border: 2px solid var(--color-border-medium);
+    border-radius: var(--radius-xl);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-3) var(--spacing-8);
+    transition: all var(--transition-base);
+}
+
+.btn-auth-secondary:hover:not(:disabled) {
+    background-color: var(--color-neutral-100);
+    border-color: var(--color-neutral-400);
+    color: var(--color-text-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-auth-secondary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Loading State */
+.btn-loading {
+    pointer-events: none;
+}
+
+.btn-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: var(--radius-full);
+    animation: spin 0.6s linear infinite;
+}
+
+/* Icons */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-small .btn-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.btn-large .btn-icon svg {
+    width: 20px;
+    height: 20px;
+}
