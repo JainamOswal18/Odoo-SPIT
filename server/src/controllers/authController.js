@@ -3,6 +3,7 @@ import db from '../config/database.js';
 import { generateToken } from '../config/jwt.js';
 import { generateOTP, isOTPValid, sanitizeUser } from '../utils/helpers.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { sendOTPEmail, sendWelcomeEmail } from '../utils/emailService.js';
 
 /**
 @route POST /api/auth/register
@@ -28,6 +29,11 @@ export const register = asyncHandler(async (req, res) => {
     const insertStmt = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)');
 
     const result = insertStmt.run(email, passwordHash, name);
+
+    // Send welcome email (non-blocking)
+    sendWelcomeEmail(email, name).catch(err =>
+        console.error('Failed to send welcome email:', err.message)
+    );
 
     // Generate token
     const token = generateToken(result.lastInsertRowid);
@@ -120,8 +126,14 @@ export const requestOTP = asyncHandler(async (req, res) => {
 
     insertStmt.run(email, otpCode, expiresAt.toISOString());
 
-    // TODO: Send OTP via email service (SendGrid, Nodemailer, etc.)
-    console.log(`OTP for ${email}: ${otpCode}`); // For development/testing only
+    // Send OTP via email
+    try {
+        await sendOTPEmail(email, otpCode);
+    } catch (error) {
+        console.error('Failed to send OTP email:', error.message);
+        // Don't fail the request - OTP is still stored and can be used
+    }
+
     res.json({
         success: true,
         message: 'OTP sent to your email',

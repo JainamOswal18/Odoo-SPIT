@@ -20,6 +20,15 @@ export const config = {
   ],
   rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 900000,
   rateLimitMaxRequests: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
+  // Email configuration (optional - will use console logging if not configured)
+  email: {
+    host: process.env.EMAIL_HOST,
+    port: process.env.EMAIL_PORT,
+    user: process.env.EMAIL_USER,
+    password: process.env.EMAIL_PASSWORD,
+    fromName: process.env.EMAIL_FROM_NAME,
+    fromAddress: process.env.EMAIL_FROM_ADDRESS,
+  },
 };
 
 export const isDevelopment = config.nodeEnv === "development";
