@@ -11,6 +11,7 @@ export const Signup: React.FC = () => {
     const navigate = useNavigate();
     const { signup } = useAuth();
     const [formData, setFormData] = useState({
+        login_id: '',
         name: '',
         email: '',
         mobile: '',
@@ -23,6 +24,10 @@ export const Signup: React.FC = () => {
 
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
+
+        if (!formData.login_id) {
+            newErrors.login_id = 'Login ID is required';
+        }
 
         if (!formData.name) {
             newErrors.name = 'Name is required';
@@ -61,7 +66,7 @@ export const Signup: React.FC = () => {
 
         setIsLoading(true);
         try {
-            await signup(formData.name, formData.email, formData.password);
+            await signup(formData.login_id, formData.name, formData.email, formData.password, formData.mobile, formData.role);
             navigate('/dashboard');
         } catch (error) {
             setErrors({ email: 'Signup failed. Please try again.' });
@@ -103,6 +108,18 @@ export const Signup: React.FC = () => {
                             value={formData.name}
                             onChange={handleChange}
                             error={errors.name}
+                            leftIcon={<UserIcon />}
+                            fullWidth
+                        />
+
+                        <Input
+                            type="text"
+                            name="login_id"
+                            label="Login ID"
+                            placeholder="Choose a unique login ID"
+                            value={formData.login_id}
+                            onChange={handleChange}
+                            error={errors.login_id}
                             leftIcon={<UserIcon />}
                             fullWidth
                         />
