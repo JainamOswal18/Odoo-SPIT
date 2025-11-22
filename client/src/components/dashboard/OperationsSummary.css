@@ -123,6 +123,13 @@
     text-transform: capitalize;
 }
 
+.operation-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+}
+
 @media (max-width: 640px) {
     .operation-content {
         flex-direction: column;

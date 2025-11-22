@@ -61,7 +61,7 @@ export const Signup: React.FC = () => {
 
         setIsLoading(true);
         try {
-            await signup(formData.name, formData.email, formData.password, formData.role, formData.mobile);
+            await signup(formData.name, formData.email, formData.password);
             navigate('/dashboard');
         } catch (error) {
             setErrors({ email: 'Signup failed. Please try again.' });

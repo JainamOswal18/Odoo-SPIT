@@ -1,0 +1,233 @@
+.settings-page {
+  padding: 0;
+}
+
+.settings-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.settings-page .page-header .header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.settings-page .page-header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.settings-section {
+  margin-bottom: 2rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-title h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.warehouses-card {
+  overflow: hidden;
+}
+
+.warehouses-list {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.warehouse-item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.warehouse-item:last-child {
+  border-bottom: none;
+}
+
+.warehouse-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.warehouse-header:hover {
+  background: var(--color-bg-secondary);
+}
+
+.warehouse-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-tertiary);
+}
+
+.warehouse-info {
+  flex: 1;
+}
+
+.warehouse-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.warehouse-address {
+  font-size: 0.8125rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.25rem;
+  margin-left: 1.625rem;
+}
+
+.warehouse-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.warehouse-actions .action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.warehouse-actions .action-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.warehouse-actions .action-btn.add:hover {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.warehouse-locations {
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+  padding: 1rem 1rem 1rem 3rem;
+}
+
+.locations-loading {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.locations-empty {
+  font-size: 0.875rem;
+  color: var(--color-text-tertiary);
+}
+
+.locations-empty button {
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.locations-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.location-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.location-item svg {
+  color: var(--color-text-tertiary);
+}
+
+.settings-page .loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+}
+
+.settings-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--color-text-tertiary);
+}
+
+.settings-page .empty-state h3 {
+  margin: 1rem 0 0.5rem;
+  color: var(--color-text-primary);
+  font-size: 1.125rem;
+}
+
+.settings-page .empty-state p {
+  margin: 0 0 1.5rem;
+  font-size: 0.875rem;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: 768px) {
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .warehouse-header {
+    flex-wrap: wrap;
+  }
+
+  .warehouse-actions {
+    width: 100%;
+    margin-top: 0.5rem;
+    justify-content: flex-end;
+  }
+}

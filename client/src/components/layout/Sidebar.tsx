@@ -115,11 +115,12 @@ export const Sidebar: React.FC = () => {
                         );
                     }
 
-                    const Icon = item.icon;
+                    const menuItem = item as MenuItem;
+                    const Icon = menuItem.icon;
                     return (
                         <NavLink
-                            key={item.path}
-                            to={item.path}
+                            key={menuItem.path}
+                            to={menuItem.path}
                             className={({ isActive }) =>
                                 `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
                             }

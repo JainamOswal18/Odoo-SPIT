@@ -1,13 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authAPI } from '../services/api';
 import type { User, AuthState } from '../types/types';
 
 interface AuthContextType extends AuthState {
-    login: (email: string, password: string, mobile?: string) => Promise<void>;
-    signup: (name: string, email: string, password: string, role: string, mobile?: string) => Promise<void>;
+    login: (email: string, password: string) => Promise<void>;
+    signup: (name: string, email: string, password: string) => Promise<void>;
     logout: () => void;
-    resetPassword: (email: string, mobile?: string) => Promise<void>;
+    resetPassword: (email: string) => Promise<{ otp?: string }>;
     verifyOTP: (email: string, otp: string) => Promise<void>;
-    updatePassword: (email: string, newPassword: string) => Promise<void>;
+    updatePassword: (email: string, otp: string, newPassword: string) => Promise<void>;
+    updateProfile: (data: { name?: string; mobile?: string }) => Promise<void>;
+    changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,75 +31,101 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            setAuthState({
-                user: JSON.parse(storedUser),
-                isAuthenticated: true,
-                isLoading: false
-            });
-        } else {
-            setAuthState(prev => ({ ...prev, isLoading: false }));
-        }
+        const checkAuth = async () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const response = await authAPI.getMe();
+                    const userData = response.data;
+                    const user: User = {
+                        id: String(userData.id),
+                        name: userData.name,
+                        email: userData.email,
+                        mobile: userData.mobile,
+                        role: userData.role,
+                        createdAt: userData.created_at
+                    };
+                    setAuthState({
+                        user,
+                        isAuthenticated: true,
+                        isLoading: false
+                    });
+                } catch (error) {
+                    // Token invalid, clear it
+                    localStorage.removeItem('token');
+                    setAuthState({
+                        user: null,
+                        isAuthenticated: false,
+                        isLoading: false
+                    });
+                }
+            } else {
+                setAuthState(prev => ({ ...prev, isLoading: false }));
+            }
+        };
+        checkAuth();
     }, []);
 
-    const login = async (email: string, password: string, mobile?: string) => {
+    const login = async (email: string, password: string) => {
         setAuthState(prev => ({ ...prev, isLoading: true }));
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            const response = await authAPI.login(email, password);
+            const { token, user: userData } = response.data;
 
-            const mockUser: User = {
-                id: '1',
-                name: 'John Doe',
-                email: email,
-                mobile: mobile,
-                role: 'inventory_manager',
-                avatar: undefined,
-                createdAt: new Date().toISOString()
+            localStorage.setItem('token', token);
+
+            const user: User = {
+                id: String(userData.id),
+                name: userData.name,
+                email: userData.email,
+                mobile: userData.mobile,
+                role: userData.role,
+                createdAt: userData.created_at
             };
 
-            localStorage.setItem('user', JSON.stringify(mockUser));
             setAuthState({
-                user: mockUser,
+                user,
                 isAuthenticated: true,
                 isLoading: false
             });
-        } catch (error) {
+        } catch (error: any) {
             setAuthState(prev => ({ ...prev, isLoading: false }));
-            throw new Error('Login failed');
+            throw new Error(error.message || 'Login failed');
         }
     };
 
-    const signup = async (name: string, email: string, password: string, role: string, mobile?: string) => {
+    const signup = async (name: string, email: string, password: string) => {
         setAuthState(prev => ({ ...prev, isLoading: true }));
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            const response = await authAPI.register(email, password, name);
+            const { token, user: userData } = response.data;
 
-            const mockUser: User = {
-                id: Math.random().toString(36).substr(2, 9),
-                name,
-                email,
-                mobile,
-                role: role as User['role'],
-                createdAt: new Date().toISOString()
+            localStorage.setItem('token', token);
+
+            const user: User = {
+                id: String(userData.id),
+                name: userData.name,
+                email: userData.email,
+                mobile: userData.mobile,
+                role: userData.role,
+                createdAt: userData.created_at
             };
 
-            localStorage.setItem('user', JSON.stringify(mockUser));
             setAuthState({
-                user: mockUser,
+                user,
                 isAuthenticated: true,
                 isLoading: false
             });
-        } catch (error) {
+        } catch (error: any) {
             setAuthState(prev => ({ ...prev, isLoading: false }));
-            throw new Error('Signup failed');
+            throw new Error(error.message || 'Signup failed');
         }
     };
 
     const logout = () => {
-        localStorage.removeItem('user');
+        localStorage.removeItem('token');
         setAuthState({
             user: null,
             isAuthenticated: false,
@@ -104,21 +133,59 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
     };
 
-    const resetPassword = async (email: string, mobile?: string) => {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        console.log('Password reset sent to:', email || mobile);
-    };
-
-    const verifyOTP = async (email: string, otp: string) => {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        if (otp !== '123456') {
-            throw new Error('Invalid OTP');
+    const resetPassword = async (email: string) => {
+        try {
+            const response = await authAPI.requestOTP(email);
+            // In development, the API might return the OTP for testing
+            return { otp: response.data?.otp };
+        } catch (error: any) {
+            throw new Error(error.message || 'Failed to send OTP');
         }
     };
 
-    const updatePassword = async (email: string, newPassword: string) => {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        console.log('Password updated for:', email);
+    const verifyOTP = async (email: string, otp: string) => {
+        try {
+            await authAPI.verifyOTP(email, otp);
+        } catch (error: any) {
+            throw new Error(error.message || 'Invalid OTP');
+        }
+    };
+
+    const updatePassword = async (email: string, otp: string, newPassword: string) => {
+        try {
+            await authAPI.resetPassword(email, otp, newPassword);
+        } catch (error: any) {
+            throw new Error(error.message || 'Failed to update password');
+        }
+    };
+
+    const updateProfile = async (data: { name?: string; mobile?: string }) => {
+        try {
+            const response = await authAPI.updateProfile(data);
+            const userData = response.data;
+            const user: User = {
+                id: String(userData.id),
+                name: userData.name,
+                email: userData.email,
+                mobile: userData.mobile,
+                role: userData.role,
+                createdAt: userData.created_at
+            };
+            setAuthState(prev => ({
+                ...prev,
+                user
+            }));
+        } catch (error: any) {
+            throw new Error(error.message || 'Failed to update profile');
+        }
+    };
+
+    const changePassword = async (currentPassword: string, newPassword: string) => {
+        try {
+            await authAPI.changePassword(currentPassword, newPassword);
+        } catch (error: any) {
+            throw new Error(error.message || 'Failed to change password');
+        }
     };
 
     return (
@@ -130,7 +197,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 logout,
                 resetPassword,
                 verifyOTP,
-                updatePassword
+                updatePassword,
+                updateProfile,
+                changePassword
             }}
         >
             {children}

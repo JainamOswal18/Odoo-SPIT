@@ -5,6 +5,14 @@ import { MainLayout } from './components/layout/MainLayout';
 import { AuthPage } from './pages/auth/AuthPage';
 import { ForgotPassword } from './pages/auth/ForgotPassword';
 import { Dashboard } from './pages/Dashboard';
+import { Products } from './pages/Products';
+import { Receipts } from './pages/Receipts';
+import { Deliveries } from './pages/Deliveries';
+import { Transfers } from './pages/Transfers';
+import { Adjustments } from './pages/Adjustments';
+import { MoveHistory } from './pages/MoveHistory';
+import { Settings } from './pages/Settings';
+import { Profile } from './pages/Profile';
 import { Spinner } from './components/ui/Spinner';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -45,22 +53,6 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return isAuthenticated ? <Navigate to="/dashboard" /> : <>{children}</>;
 };
 
-const ComingSoon: React.FC<{ title: string }> = ({ title }) => {
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      height: '60vh',
-      gap: '1rem'
-    }}>
-      <h1 style={{ fontSize: '2rem', color: 'var(--color-text-primary)' }}>{title}</h1>
-      <p style={{ color: 'var(--color-text-secondary)' }}>This feature is coming soon</p>
-    </div>
-  );
-};
-
 function App() {
   return (
     <BrowserRouter>
@@ -93,7 +85,7 @@ function App() {
           <Route path="/products" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Products" />
+                <Products />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -101,7 +93,7 @@ function App() {
           <Route path="/receipts" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Receipts" />
+                <Receipts />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -109,7 +101,7 @@ function App() {
           <Route path="/deliveries" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Deliveries" />
+                <Deliveries />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -117,7 +109,7 @@ function App() {
           <Route path="/transfers" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Internal Transfers" />
+                <Transfers />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -125,7 +117,7 @@ function App() {
           <Route path="/adjustments" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Inventory Adjustments" />
+                <Adjustments />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -133,7 +125,7 @@ function App() {
           <Route path="/move-history" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Move History" />
+                <MoveHistory />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -141,7 +133,7 @@ function App() {
           <Route path="/settings" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="Settings" />
+                <Settings />
               </MainLayout>
             </ProtectedRoute>
           } />
@@ -149,7 +141,7 @@ function App() {
           <Route path="/profile" element={
             <ProtectedRoute>
               <MainLayout>
-                <ComingSoon title="My Profile" />
+                <Profile />
               </MainLayout>
             </ProtectedRoute>
           } />

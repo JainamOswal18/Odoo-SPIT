@@ -44,7 +44,7 @@ export const Login: React.FC = () => {
 
         setIsLoading(true);
         try {
-            await login(formData.email, formData.password, formData.mobile);
+            await login(formData.email, formData.password);
             navigate('/dashboard');
         } catch (error) {
             setErrors({ password: 'Invalid credentials' });

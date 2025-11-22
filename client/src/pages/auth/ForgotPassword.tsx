@@ -41,7 +41,7 @@ export const ForgotPassword: React.FC = () => {
 
         setIsLoading(true);
         try {
-            await resetPassword(email, mobile);
+            await resetPassword(email);
             setStep('otp');
             setErrors({});
         } catch (error) {
@@ -93,7 +93,7 @@ export const ForgotPassword: React.FC = () => {
 
         setIsLoading(true);
         try {
-            await updatePassword(email, newPassword);
+            await updatePassword(email, otp, newPassword);
             navigate('/login');
         } catch (error) {
             setErrors({ newPassword: 'Failed to update password' });

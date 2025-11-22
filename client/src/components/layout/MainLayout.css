@@ -24,6 +24,20 @@
 
 @media (max-width: 1024px) {
     .main-content-wrapper {
+        margin-left: var(--sidebar-width-collapsed);
+    }
+
+    .main-content-wrapper.sidebar-collapsed {
+        margin-left: var(--sidebar-width-collapsed);
+    }
+
+    .main-content {
+        padding: var(--spacing-4);
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content-wrapper {
         margin-left: 0;
     }
 
@@ -32,6 +46,7 @@
     }
 
     .main-content {
-        padding: var(--spacing-4);
+        padding: var(--spacing-3);
+        padding-bottom: calc(var(--spacing-6) + 60px);
     }
 }

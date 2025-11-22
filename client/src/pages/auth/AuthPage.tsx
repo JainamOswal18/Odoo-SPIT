@@ -95,7 +95,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
 
         setIsLoading(true);
         try {
-            await login(loginData.email, loginData.password, loginData.mobile);
+            await login(loginData.email, loginData.password);
             navigate('/dashboard');
         } catch (error) {
             setLoginErrors({ password: 'Invalid credentials' });
@@ -110,7 +110,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'login' }) => 
 
         setIsLoading(true);
         try {
-            await signup(signupData.name, signupData.email, signupData.password, signupData.role, signupData.mobile);
+            await signup(signupData.name, signupData.email, signupData.password);
             navigate('/dashboard');
         } catch (error) {
             setSignupErrors({ email: 'Signup failed. Please try again.' });
