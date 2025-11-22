@@ -1,0 +1,196 @@
+import bcrypt from 'bcryptjs';
+import db from '../config/database.js';
+import { generateToken } from '../config/jwt.js';
+import { generateOTP, isOTPValid, sanitizeUser } from '../utils/helpers.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+
+/**
+@route POST /api/auth/register
+@desc Register new user
+@access Public
+*/
+
+export const register = asyncHandler(async (req, res) => {
+    const { email, password, name } = req.body;
+    // Check if user exists
+    const checkStmt = db.prepare('SELECT id FROM users WHERE email = ?');
+    const existingUser = checkStmt.get(email);
+    if (existingUser) {
+        return res.status(400).json({
+            success: false,
+            message: 'User already exists with this email'
+        });
+    }
+    // Hash password
+    const salt = await bcrypt.genSalt(12);
+    const passwordHash = await bcrypt.hash(password, salt);
+    // Create user
+    const insertStmt = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)');
+
+    const result = insertStmt.run(email, passwordHash, name);
+
+    // Generate token
+    const token = generateToken(result.lastInsertRowid);
+    res.status(201).json({
+        success: true,
+        message: 'User registered successfully',
+        data: {
+            token,
+            user: {
+                id: result.lastInsertRowid,
+                email,
+                name,
+                role: 'user'
+            },
+        },
+    });
+});
+
+
+/**
+@route POST /api/auth/login
+@desc Login user
+@access Public
+*/
+export const login = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
+    // Get user
+    const stmt = db.prepare('SELECT * FROM users WHERE email = ?');
+    const user = stmt.get(email);
+    if (!user) {
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid credentials'
+        });
+    }
+    // Check password
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+    if (!isMatch) {
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid credentials'
+        });
+    }
+    // Generate token
+    const token = generateToken(user.id);
+    res.json({
+        success: true,
+        data: {
+            token,
+            user: sanitizeUser(user),
+        },
+    });
+});
+
+
+/**
+@route GET /api/auth/me
+@desc Get current user
+@access Private
+*/
+export const getMe = asyncHandler(async (req, res) => {
+    res.json({
+        success: true,
+        data: req.user,
+    });
+});
+
+
+/**
+@route POST /api/auth/request-otp
+@desc Request OTP for password reset
+@access Public
+*/
+export const requestOTP = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+    // Check if user exists
+    const stmt = db.prepare('SELECT id FROM users WHERE email = ?');
+    const user = stmt.get(email);
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: 'No user found with this email'
+        });
+    }
+    // Generate OTP
+    const otpCode = generateOTP();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    // Store OTP
+    const insertStmt = db.prepare('INSERT INTO otp_codes (email, otp_code, expires_at) VALUES (?, ?, ?)');
+
+    insertStmt.run(email, otpCode, expiresAt.toISOString());
+
+    // TODO: Send OTP via email service (SendGrid, Nodemailer, etc.)
+    console.log(`OTP for ${email}: ${otpCode}`); // For development/testing only
+    res.json({
+        success: true,
+        message: 'OTP sent to your email',
+        // Remove this in production - only for development/testing
+        ...(process.env.NODE_ENV === 'development' && { data: { otp: otpCode } }),
+    });
+});
+
+
+/**
+@route POST /api/auth/verify-otp
+@desc Verify OTP code
+@access Public
+*/
+export const verifyOTP = asyncHandler(async (req, res) => {
+    const { email, otp } = req.body;
+    // Get OTP record
+    const stmt = db.prepare('SELECT * FROM otp_codes WHERE email = ? AND otp_code = ? AND used = 0 ORDER BY created_at DESC LIMIT 1');
+    const otpRecord = stmt.get(email, otp);
+    if (!otpRecord) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid OTP code'
+        });
+    }
+    // Check expiration
+    if (!isOTPValid(otpRecord.expires_at)) {
+        return res.status(400).json({
+            success: false,
+            message: 'OTP has expired. Please request a new one'
+        });
+    }
+    // Mark OTP as used
+    const updateStmt = db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?');
+    updateStmt.run(otpRecord.id);
+    res.json({
+        success: true,
+        message: 'OTP verified successfully',
+    });
+});
+
+
+/**
+@route POST /api/auth/reset-password
+@desc Reset password with OTP
+@access Public
+*/
+export const resetPassword = asyncHandler(async (req, res) => {
+    const { email, otp, newPassword } = req.body;
+    // Verify OTP again
+    const otpStmt = db.prepare('SELECT * FROM otp_codes WHERE email = ? AND otp_code = ? AND used = 0 ORDER BY created_at DESC LIMIT 1');
+    const otpRecord = otpStmt.get(email, otp);
+    if (!otpRecord || !isOTPValid(otpRecord.expires_at)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid or expired OTP'
+        });
+    }
+    // Hash new password
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+    // Update password
+    const updateUserStmt = db.prepare('UPDATE users SET password_hash = ? WHERE email = ?');
+    updateUserStmt.run(passwordHash, email);
+    // Mark OTP as used
+    const updateOtpStmt = db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?');
+    updateOtpStmt.run(otpRecord.id);
+    res.json({
+        success: true,
+        message: 'Password reset successfully',
+    });
+});
