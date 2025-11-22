@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     name TEXT NOT NULL,
-    role TEXT DEFAULT 'user' CHECK(role IN ('admin', 'user', 'manager')),
+    mobile TEXT,
+    role TEXT DEFAULT 'warehouse_staff' CHECK(role IN ('admin', 'inventory_manager', 'warehouse_staff')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

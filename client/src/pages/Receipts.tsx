@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Check, X, TruckIcon, LayoutGrid, List } from 'lucide-react';
+import { Plus, Search, Eye, Check, X, TruckIcon, LayoutGrid, List, Lock } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Spinner } from '../components/ui/Spinner';
 import { operationsAPI, warehousesAPI, productsAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { hasPermission } from '../utils/permissions';
 import './Operations.css';
 
 interface Operation {
@@ -46,6 +48,10 @@ interface Product {
 const statusOptions = ['all', 'draft', 'waiting', 'ready', 'done', 'canceled'];
 
 export const Receipts: React.FC = () => {
+  const { user } = useAuth();
+  const canValidate = hasPermission(user?.role, 'canValidateOperations');
+  const canCancel = hasPermission(user?.role, 'canCancelOperations');
+
   const [operations, setOperations] = useState<Operation[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -339,12 +345,12 @@ export const Receipts: React.FC = () => {
                     <button className="action-btn" onClick={() => handleViewDetail(op)} title="View">
                       <Eye size={16} />
                     </button>
-                    {(op.status === 'draft' || op.status === 'waiting' || op.status === 'ready') && (
+                    {(op.status === 'draft' || op.status === 'waiting' || op.status === 'ready') && canValidate && (
                       <button className="action-btn success" onClick={() => handleValidate(op.id)} title="Validate">
                         <Check size={16} />
                       </button>
                     )}
-                    {op.status !== 'done' && op.status !== 'canceled' && (
+                    {op.status !== 'done' && op.status !== 'canceled' && canCancel && (
                       <button className="action-btn danger" onClick={() => handleCancel(op.id)} title="Cancel">
                         <X size={16} />
                       </button>
@@ -393,12 +399,12 @@ export const Receipts: React.FC = () => {
                         <button className="action-btn" onClick={() => handleViewDetail(op)} title="View">
                           <Eye size={14} />
                         </button>
-                        {(op.status === 'draft' || op.status === 'waiting' || op.status === 'ready') && (
+                        {(op.status === 'draft' || op.status === 'waiting' || op.status === 'ready') && canValidate && (
                           <button className="action-btn success" onClick={() => handleValidate(op.id)} title="Validate">
                             <Check size={14} />
                           </button>
                         )}
-                        {op.status !== 'done' && op.status !== 'canceled' && (
+                        {op.status !== 'done' && op.status !== 'canceled' && canCancel && (
                           <button className="action-btn danger" onClick={() => handleCancel(op.id)} title="Cancel">
                             <X size={14} />
                           </button>
@@ -605,14 +611,28 @@ export const Receipts: React.FC = () => {
 
               {(selectedOperation.status === 'draft' || selectedOperation.status === 'waiting' || selectedOperation.status === 'ready') && (
                 <div className="action-buttons">
-                  <Button onClick={() => handleValidate(selectedOperation.id)}>
-                    <Check size={18} />
-                    Validate Receipt
-                  </Button>
-                  <Button variant="danger" onClick={() => handleCancel(selectedOperation.id)}>
-                    <X size={18} />
-                    Cancel
-                  </Button>
+                  {canValidate ? (
+                    <Button onClick={() => handleValidate(selectedOperation.id)}>
+                      <Check size={18} />
+                      Validate Receipt
+                    </Button>
+                  ) : (
+                    <Button disabled className="disabled-action">
+                      <Lock size={16} />
+                      Validate (Manager Only)
+                    </Button>
+                  )}
+                  {canCancel ? (
+                    <Button variant="danger" onClick={() => handleCancel(selectedOperation.id)}>
+                      <X size={18} />
+                      Cancel
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" disabled className="disabled-action">
+                      <Lock size={16} />
+                      Cancel (Manager Only)
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

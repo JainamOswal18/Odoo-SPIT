@@ -20,14 +20,14 @@ export const validate = (req, res, next) => {
 
 // ============= AUTH VALIDATIONS =============
 export const registerValidation = [
-  body("loginId")
+  body("login_id")
     .trim()
     .notEmpty()
     .withMessage("Login ID is required")
-    .isLength({ min: 6, max: 12 })
-    .withMessage("Login ID must be between 6-12 characters")
-    .matches(/^[a-zA-Z0-9]+$/)
-    .withMessage("Login ID should be unique and must contain only letters and numbers"),
+    .isLength({ min: 3, max: 30 })
+    .withMessage("Login ID must be between 3 and 30 characters")
+    .matches(/^[a-zA-Z0-9_]+$/)
+    .withMessage("Login ID can only contain letters, numbers, and underscores"),
   body("email")
     .isEmail()
     .normalizeEmail()
@@ -56,7 +56,7 @@ export const registerValidation = [
 ];
 
 export const loginValidation = [
-  body("loginId")
+  body("login_id")
     .trim()
     .notEmpty()
     .withMessage("Login ID is required"),
@@ -230,7 +230,7 @@ export const createWarehouseValidation = [
     .withMessage("Short code is required")
     .isLength({ max: 10 })
     .withMessage("Short code too long")
-    .matches(/^[A-Z0-9]+$/)
+    .matches(/ +$/)
     .withMessage("Short code must contain only uppercase letters and numbers"),
   body("address")
     .optional()

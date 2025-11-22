@@ -4,15 +4,18 @@ import {
     TruckIcon,
     Send,
     ArrowLeftRight,
-    Calendar,
-    Search,
     ClipboardList,
     Package,
-    RefreshCw
+    RefreshCw,
+    ArrowUpRight,
+    Clock,
+    CheckCircle2,
+    AlertCircle,
+    TrendingUp,
+    Boxes
 } from 'lucide-react';
 import { DashboardCharts } from '../components/dashboard/DashboardCharts';
 import { StockOverview } from '../components/dashboard/StockOverview';
-import { WarehouseInfo } from '../components/dashboard/WarehouseInfo';
 import { OperationsSummary } from '../components/dashboard/OperationsSummary';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -35,7 +38,6 @@ export const Dashboard: React.FC = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [activityFilter, setActivityFilter] = useState('all');
-    const [searchQuery, setSearchQuery] = useState('');
     const [recentOperations, setRecentOperations] = useState<Operation[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -47,7 +49,7 @@ export const Dashboard: React.FC = () => {
         try {
             setIsLoading(true);
             const type = activityFilter === 'all' ? undefined : activityFilter;
-            const response = await operationsAPI.getAll(type, undefined, undefined, 1, 10);
+            const response = await operationsAPI.getAll(type, undefined, undefined, 1, 8);
             setRecentOperations(response.data || []);
         } catch (error) {
             console.error('Failed to fetch operations:', error);
@@ -56,16 +58,6 @@ export const Dashboard: React.FC = () => {
             setIsLoading(false);
         }
     };
-
-    const filteredActivities = recentOperations.filter(op => {
-        if (!searchQuery) return true;
-        const query = searchQuery.toLowerCase();
-        return (
-            op.reference?.toLowerCase().includes(query) ||
-            op.contact?.toLowerCase().includes(query) ||
-            op.type.toLowerCase().includes(query)
-        );
-    });
 
     const getStatusVariant = (status: string) => {
         switch (status) {
@@ -80,11 +72,11 @@ export const Dashboard: React.FC = () => {
 
     const getOperationIcon = (type: string) => {
         switch (type) {
-            case 'receipt': return <TruckIcon />;
-            case 'delivery': return <Send />;
-            case 'transfer': return <ArrowLeftRight />;
-            case 'adjustment': return <ClipboardList />;
-            default: return <Package />;
+            case 'receipt': return <TruckIcon size={18} />;
+            case 'delivery': return <Send size={18} />;
+            case 'transfer': return <ArrowLeftRight size={18} />;
+            case 'adjustment': return <ClipboardList size={18} />;
+            default: return <Package size={18} />;
         }
     };
 
@@ -96,24 +88,11 @@ export const Dashboard: React.FC = () => {
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
         const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-        if (diffMins < 60) return `${diffMins} min ago`;
-        if (diffHours < 24) return `${diffHours} hours ago`;
-        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffMins < 60) return `${diffMins}m ago`;
+        if (diffHours < 24) return `${diffHours}h ago`;
+        if (diffDays < 7) return `${diffDays}d ago`;
         return date.toLocaleDateString();
     };
-
-    const getOperationDescription = (op: Operation) => {
-        const typeLabel = op.type.charAt(0).toUpperCase() + op.type.slice(1);
-        const productText = op.product_count === 1 ? 'product' : 'products';
-        return `${typeLabel} - ${op.product_count} ${productText}`;
-    };
-
-    const currentDate = new Date().toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
 
     const handleOperationClick = (type: string) => {
         switch (type) {
@@ -134,66 +113,119 @@ export const Dashboard: React.FC = () => {
         }
     };
 
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good morning';
+        if (hour < 17) return 'Good afternoon';
+        return 'Good evening';
+    };
+
+    const quickStats = [
+        {
+            label: 'Total Products',
+            value: '1,234',
+            change: '+12%',
+            trend: 'up',
+            icon: Boxes,
+            color: 'primary'
+        },
+        {
+            label: 'Pending Tasks',
+            value: '23',
+            change: '-5%',
+            trend: 'down',
+            icon: Clock,
+            color: 'warning'
+        },
+        {
+            label: 'Completed Today',
+            value: '47',
+            change: '+23%',
+            trend: 'up',
+            icon: CheckCircle2,
+            color: 'success'
+        },
+        {
+            label: 'Alerts',
+            value: '3',
+            change: 'New',
+            trend: 'neutral',
+            icon: AlertCircle,
+            color: 'error'
+        }
+    ];
+
     return (
         <div className="dashboard">
-            {/* Welcome Banner */}
-            <div className="dashboard-welcome">
-                <div className="welcome-content">
-                    <h1 className="welcome-title">Welcome back, {user?.name || 'User'}</h1>
-                    <p className="welcome-subtitle">Here's what's happening in your warehouses today.</p>
-                </div>
-                <div className="welcome-date">
-                    <Calendar className="w-5 h-5" />
-                    <span>{currentDate}</span>
+            {/* Hero Section */}
+            <div className="dashboard-hero">
+                <div className="hero-content">
+                    <div className="hero-text">
+                        <span className="hero-greeting">{getGreeting()},</span>
+                        <h1 className="hero-name">{user?.name || 'User'}</h1>
+                        <p className="hero-subtitle">
+                            Here's an overview of your warehouse operations
+                        </p>
+                    </div>
+                    <div className="hero-stats">
+                        {quickStats.map((stat, index) => (
+                            <div key={index} className={`hero-stat-card ${stat.color}`}>
+                                <div className="stat-icon-wrapper">
+                                    <stat.icon size={20} />
+                                </div>
+                                <div className="stat-content">
+                                    <span className="stat-value">{stat.value}</span>
+                                    <span className="stat-label">{stat.label}</span>
+                                </div>
+                                <span className={`stat-change ${stat.trend}`}>
+                                    {stat.trend === 'up' && <TrendingUp size={12} />}
+                                    {stat.change}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 
-            {/* Operations Summary (New) */}
+            {/* Operations Summary Cards */}
             <OperationsSummary />
 
-            {/* Main Content Grid */}
-            <div className="dashboard-main-grid">
-                {/* Left Column: Stock & Charts */}
-                <div className="dashboard-left-col">
-                    <StockOverview />
+            {/* Main Content */}
+            <div className="dashboard-content">
+                {/* Left Side - Charts & Stock */}
+                <div className="dashboard-main">
                     <DashboardCharts />
+                    <StockOverview />
                 </div>
 
-                {/* Right Column: Warehouse & Activity */}
-                <div className="dashboard-right-col">
-                    <WarehouseInfo />
-
-                    <Card className="dashboard-activity">
-                        <div className="dashboard-card-header">
-                            <div className="header-left">
-                                <h3>Recent Operations</h3>
-                                <Badge variant="primary">{filteredActivities.length} items</Badge>
+                {/* Right Side - Activity Feed */}
+                <div className="dashboard-sidebar">
+                    <Card className="activity-card">
+                        <div className="activity-header">
+                            <div className="activity-title-section">
+                                <h3>Recent Activity</h3>
                                 <button
                                     className="refresh-btn"
                                     onClick={fetchRecentOperations}
                                     title="Refresh"
                                 >
-                                    <RefreshCw size={16} className={isLoading ? 'spinning' : ''} />
+                                    <RefreshCw size={14} className={isLoading ? 'spinning' : ''} />
                                 </button>
                             </div>
-                            <div className="header-actions">
-                                <div className="search-box">
-                                    <Search className="search-icon" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search operations..."
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                </div>
-                            </div>
+                            <button
+                                className="view-all-btn"
+                                onClick={() => navigate('/move-history')}
+                            >
+                                View all
+                                <ArrowUpRight size={14} />
+                            </button>
                         </div>
 
-                        <div className="filter-tabs">
-                            {['all', 'receipt', 'delivery', 'transfer', 'adjustment'].map((filter) => (
+                        <div className="activity-filters">
+                            {['all', 'receipt', 'delivery', 'transfer'].map((filter) => (
                                 <button
                                     key={filter}
-                                    className={`filter-tab ${activityFilter === filter ? 'active' : ''}`}
+                                    className={`activity-filter ${activityFilter === filter ? 'active' : ''}`}
                                     onClick={() => setActivityFilter(filter)}
                                 >
                                     {filter === 'all' ? 'All' : filter.charAt(0).toUpperCase() + filter.slice(1)}
@@ -204,40 +236,47 @@ export const Dashboard: React.FC = () => {
                         <div className="activity-list">
                             {isLoading ? (
                                 <div className="activity-loading">
-                                    <Spinner />
-                                    <span>Loading operations...</span>
+                                    <Spinner size="small" />
+                                    <span>Loading...</span>
                                 </div>
-                            ) : filteredActivities.length === 0 ? (
+                            ) : recentOperations.length === 0 ? (
                                 <div className="activity-empty">
-                                    <Package size={40} />
-                                    <p>No recent operations found</p>
+                                    <Package size={32} strokeWidth={1.5} />
+                                    <p>No recent operations</p>
                                 </div>
                             ) : (
-                                filteredActivities.map((activity) => (
+                                recentOperations.map((activity) => (
                                     <div
                                         key={activity.id}
                                         className="activity-item"
                                         onClick={() => handleOperationClick(activity.type)}
                                     >
-                                        <div className={`activity-icon-box type-${activity.type}`}>
+                                        <div className={`activity-icon type-${activity.type}`}>
                                             {getOperationIcon(activity.type)}
                                         </div>
-                                        <div className="activity-info">
-                                            <div className="activity-header">
-                                                <span className="activity-description">
-                                                    {getOperationDescription(activity)}
+                                        <div className="activity-details">
+                                            <div className="activity-main">
+                                                <span className="activity-type">
+                                                    {activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
                                                 </span>
                                                 <span className="activity-ref">{activity.reference}</span>
                                             </div>
                                             <div className="activity-meta">
+                                                <span className="activity-count">
+                                                    {activity.product_count} {activity.product_count === 1 ? 'item' : 'items'}
+                                                </span>
+                                                <span className="activity-dot">·</span>
                                                 <span className="activity-time">
                                                     {formatTimeAgo(activity.created_at)}
                                                 </span>
-                                                <Badge variant={getStatusVariant(activity.status)}>
-                                                    {activity.status}
-                                                </Badge>
                                             </div>
                                         </div>
+                                        <Badge
+                                            variant={getStatusVariant(activity.status)}
+                                            className="activity-status"
+                                        >
+                                            {activity.status}
+                                        </Badge>
                                     </div>
                                 ))
                             )}

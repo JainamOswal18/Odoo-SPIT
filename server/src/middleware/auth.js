@@ -22,7 +22,7 @@ export const protect = asyncHandler(async (req, res, next) => {
         const decoded = verifyToken(token);
 
         // Get user from database
-        const stmt = db.prepare('SELECT id, email, name, role FROM users WHERE id = ?');
+        const stmt = db.prepare('SELECT id, login_id, email, name, mobile, role FROM users WHERE id = ?');
         const user = stmt.get(decoded.id);
         if (!user) {
             return res.status(401).json({

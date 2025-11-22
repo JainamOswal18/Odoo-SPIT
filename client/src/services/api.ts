@@ -33,18 +33,18 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
 
 // ============= AUTH API =============
 export const authAPI = {
-  register: async (email: string, password: string, name: string) => {
+  register: async (login_id: string, email: string, password: string, name: string, mobile?: string, role?: string) => {
     const response = await fetchWithAuth('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ login_id, email, password, name, mobile, role }),
     });
     return handleResponse<{ success: boolean; data: { token: string; user: any } }>(response);
   },
 
-  login: async (email: string, password: string) => {
+  login: async (login_id: string, password: string) => {
     const response = await fetchWithAuth('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ login_id, password }),
     });
     return handleResponse<{ success: boolean; data: { token: string; user: any } }>(response);
   },
@@ -108,6 +108,16 @@ export const dashboardAPI = {
     if (status) params.append('status', status);
     const response = await fetchWithAuth(`/dashboard/operations?${params}`);
     return handleResponse<{ success: boolean; data: any[] }>(response);
+  },
+
+  getStockMovement: async (days: number = 7) => {
+    const response = await fetchWithAuth(`/dashboard/stock-movement?days=${days}`);
+    return handleResponse<{ success: boolean; data: Array<{ name: string; date: string; incoming: number; outgoing: number }> }>(response);
+  },
+
+  getInventoryByCategory: async () => {
+    const response = await fetchWithAuth('/dashboard/inventory-by-category');
+    return handleResponse<{ success: boolean; data: Array<{ name: string; value: number; productCount: number }> }>(response);
   },
 };
 
