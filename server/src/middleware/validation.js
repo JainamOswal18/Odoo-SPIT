@@ -20,13 +20,32 @@ export const validate = (req, res, next) => {
 
 // ============= AUTH VALIDATIONS =============
 export const registerValidation = [
+  body("loginId")
+    .trim()
+    .notEmpty()
+    .withMessage("Login ID is required")
+    .isLength({ min: 6, max: 12 })
+    .withMessage("Login ID must be between 6-12 characters")
+    .matches(/^[a-zA-Z0-9]+$/)
+    .withMessage("Login ID should be unique and must contain only letters and numbers"),
   body("email")
     .isEmail()
     .normalizeEmail()
-    .withMessage("Please provide a valid email"),
+    .withMessage("Please provide a valid email")
+    .custom((value) => {
+      // Email should be unique (checked in controller as well)
+      return true;
+    })
+    .withMessage("Email ID should not be a duplicate in database"),
   body("password")
-    .isLength({ min: 6 })
-    .withMessage("Password must be at least 6 characters"),
+    .isLength({ min: 8 })
+    .withMessage("Password must be in more than 8 characters")
+    .matches(/[a-z]/)
+    .withMessage("Password must contain a small case letter")
+    .matches(/[A-Z]/)
+    .withMessage("Password must contain a large case letter")
+    .matches(/[!@#$%^&*(),.?":{}|<>]/)
+    .withMessage("Password must contain a special character"),
   body("name")
     .trim()
     .notEmpty()
@@ -37,10 +56,10 @@ export const registerValidation = [
 ];
 
 export const loginValidation = [
-  body("email")
-    .isEmail()
-    .normalizeEmail()
-    .withMessage("Please provide a valid email"),
+  body("loginId")
+    .trim()
+    .notEmpty()
+    .withMessage("Login ID is required"),
   body("password").notEmpty().withMessage("Password is required"),
   validate,
 ];

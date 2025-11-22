@@ -1,6 +1,7 @@
 -- Users Table
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    login_id TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     name TEXT NOT NULL,
@@ -125,3 +126,4 @@ CREATE INDEX IF NOT EXISTS idx_operation_lines_operation ON operation_lines(oper
 CREATE INDEX IF NOT EXISTS idx_move_history_date ON move_history(date);
 CREATE INDEX IF NOT EXISTS idx_otp_email ON otp_codes(email);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_login_id ON users(login_id);

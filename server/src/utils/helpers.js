@@ -41,5 +41,9 @@ Sanitize user object (remove sensitive data)
 */
 export const sanitizeUser = (user) => {
     const { password_hash, ...sanitized } = user;
-    return sanitized;
+    // Ensure login_id is included in the response
+    return {
+        ...sanitized,
+        loginId: sanitized.login_id
+    };
 };

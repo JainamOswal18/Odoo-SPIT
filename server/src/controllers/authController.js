@@ -12,23 +12,33 @@ import { sendOTPEmail, sendWelcomeEmail } from '../utils/emailService.js';
 */
 
 export const register = asyncHandler(async (req, res) => {
-    const { email, password, name } = req.body;
-    // Check if user exists
-    const checkStmt = db.prepare('SELECT id FROM users WHERE email = ?');
-    const existingUser = checkStmt.get(email);
-    if (existingUser) {
+    const { loginId, email, password, name } = req.body;
+    // Check if user exists with email or login_id
+    const checkEmailStmt = db.prepare('SELECT id FROM users WHERE email = ?');
+    const existingUserByEmail = checkEmailStmt.get(email);
+    if (existingUserByEmail) {
         return res.status(400).json({
             success: false,
             message: 'User already exists with this email'
         });
     }
+    
+    const checkLoginIdStmt = db.prepare('SELECT id FROM users WHERE login_id = ?');
+    const existingUserByLoginId = checkLoginIdStmt.get(loginId);
+    if (existingUserByLoginId) {
+        return res.status(400).json({
+            success: false,
+            message: 'Login ID is already taken'
+        });
+    }
+    
     // Hash password
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
     // Create user
-    const insertStmt = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)');
+    const insertStmt = db.prepare('INSERT INTO users (login_id, email, password_hash, name) VALUES (?, ?, ?, ?)');
 
-    const result = insertStmt.run(email, passwordHash, name);
+    const result = insertStmt.run(loginId, email, passwordHash, name);
 
     // Send welcome email (non-blocking)
     sendWelcomeEmail(email, name).catch(err =>
@@ -44,6 +54,7 @@ export const register = asyncHandler(async (req, res) => {
             token,
             user: {
                 id: result.lastInsertRowid,
+                loginId,
                 email,
                 name,
                 role: 'user'
@@ -59,10 +70,10 @@ export const register = asyncHandler(async (req, res) => {
 @access Public
 */
 export const login = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-    // Get user
-    const stmt = db.prepare('SELECT * FROM users WHERE email = ?');
-    const user = stmt.get(email);
+    const { loginId, password } = req.body;
+    // Get user by login_id
+    const stmt = db.prepare('SELECT * FROM users WHERE login_id = ?');
+    const user = stmt.get(loginId);
     if (!user) {
         return res.status(401).json({
             success: false,
