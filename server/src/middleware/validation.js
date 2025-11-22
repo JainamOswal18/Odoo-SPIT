@@ -147,10 +147,10 @@ export const createOperationValidation = [
   body("products")
     .isArray({ min: 1 })
     .withMessage("At least one product is required"),
-  body("products..product_id")
+  body("products.*.product_id")
     .isInt({ min: 1 })
     .withMessage("Invalid product ID"),
-  body("products..quantity")
+  body("products.*.quantity")
     .isInt({ min: 1 })
     .withMessage("Quantity must be at least 1"),
   body("from_location_id")
@@ -211,7 +211,7 @@ export const createWarehouseValidation = [
     .withMessage("Short code is required")
     .isLength({ max: 10 })
     .withMessage("Short code too long")
-    .matches(/ +$/)
+    .matches(/^[A-Z0-9]+$/)
     .withMessage("Short code must contain only uppercase letters and numbers"),
   body("address")
     .optional()
