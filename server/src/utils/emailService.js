@@ -27,7 +27,7 @@ export const sendOTPEmail = async (email, otpCode) => {
   // If email is not configured, log to console in development
   if (!isEmailConfigured()) {
     if (isDevelopment) {
-      console.log(`📧 [DEV MODE] OTP for ${email}: ${otpCode}`);
+      console.log(`[DEV MODE] OTP for ${email}: ${otpCode}`);
       return;
     }
     throw new Error('Email service is not configured');
@@ -103,9 +103,9 @@ export const sendOTPEmail = async (email, otpCode) => {
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log(`✅ OTP email sent successfully to ${email}`);
+    console.log(`OTP email sent successfully to ${email}`);
   } catch (error) {
-    console.error(`❌ Error sending OTP email to ${email}:`, error.message);
+    console.error(`Error sending OTP email to ${email}:`, error.message);
     throw new Error('Failed to send OTP email');
   }
 };
@@ -119,7 +119,7 @@ export const sendOTPEmail = async (email, otpCode) => {
 export const sendWelcomeEmail = async (email, name) => {
   if (!isEmailConfigured()) {
     if (isDevelopment) {
-      console.log(`📧 [DEV MODE] Welcome email for ${email}`);
+      console.log(`[DEV MODE] Welcome email for ${email}`);
       return;
     }
     return; // Don't throw error for welcome emails
@@ -162,9 +162,9 @@ export const sendWelcomeEmail = async (email, name) => {
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log(`✅ Welcome email sent to ${email}`);
+    console.log(`Welcome email sent to ${email}`);
   } catch (error) {
-    console.error(`❌ Error sending welcome email to ${email}:`, error.message);
+    console.error(`Error sending welcome email to ${email}:`, error.message);
     // Don't throw error for welcome emails - it's not critical
   }
 };

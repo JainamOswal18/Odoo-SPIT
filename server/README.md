@@ -2,7 +2,7 @@
 
 A comprehensive Node.js backend API for inventory management with multi-warehouse support, stock operations, and real-time tracking.
 
-## 🚀 Features
+## Features
 
 ### Core Functionality
 - **Multi-Warehouse Management** - Support for multiple warehouses with hierarchical location system
@@ -23,19 +23,19 @@ A comprehensive Node.js backend API for inventory management with multi-warehous
 - **Logging** - Morgan HTTP request logging
 - **Performance** - Gzip compression and optimized database queries
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Database Schema](#-database-schema)
-- [API Documentation](#-api-documentation)
-- [Scripts](#-scripts)
-- [Security](#-security)
-- [Testing](#-testing)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Database Schema](#database-schema)
+- [API Documentation](#api-documentation)
+- [Scripts](#scripts)
+- [Security](#security)
+- [Testing](#testing)
 
-## 🛠 Tech Stack
+## Tech Stack
 
 | Category | Technology | Version |
 |----------|-----------|---------|
@@ -53,7 +53,7 @@ A comprehensive Node.js backend API for inventory management with multi-warehous
 | Compression | compression | 1.8.1 |
 | Logging | morgan | 1.10.1 |
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 server/
@@ -100,7 +100,7 @@ server/
 └── server.js                   # Entry point
 ```
 
-## 🔧 Installation
+## Installation
 
 ### Prerequisites
 - Node.js 18 or higher
@@ -134,7 +134,7 @@ server/
    npm run seed
    ```
 
-## ⚙️ Configuration
+## Configuration
 
 Create a `.env` file in the server root:
 
@@ -174,7 +174,7 @@ For Gmail:
 2. Generate App Password at: https://myaccount.google.com/apppasswords
 3. Use the 16-character app password in `EMAIL_PASSWORD`
 
-## 🗄️ Database Schema
+## Database Schema
 
 ### Core Tables
 
@@ -216,11 +216,11 @@ For Gmail:
 - Password reset functionality
 - Expiration and usage tracking
 
-## 📚 API Documentation
+## API Documentation
 
 ### Base URL
 ```
-http://localhost:5000
+http://localhost:5000/api
 ```
 
 ### Authentication
@@ -552,7 +552,7 @@ Authorization: Bearer <token>
 
 ---
 
-## 🎯 Scripts
+## Scripts
 
 ```bash
 # Start production server
@@ -579,7 +579,7 @@ The seed script creates:
 - Email: `admin@stockmaster.com`
 - Password: `password123`
 
-## 🔒 Security
+## Security
 
 ### Implemented Security Measures
 
@@ -604,7 +604,7 @@ The seed script creates:
 - Monitor rate limit violations
 - Use environment variables for sensitive data
 
-## 🧪 Testing
+## Testing
 
 ### Manual Testing
 
@@ -644,7 +644,7 @@ JOIN locations l ON s.location_id = l.id
 LIMIT 10;
 ```
 
-## 📊 Key Features Explained
+## Key Features Explained
 
 ### Stock Operations Workflow
 
@@ -676,7 +676,7 @@ Every validated operation creates move history records for:
 - Analytics
 - Troubleshooting
 
-## 🚦 Error Handling
+## Error Handling
 
 ### Standard Response Format
 
@@ -709,7 +709,7 @@ Every validated operation creates move history records for:
 - `429` - Too Many Requests
 - `500` - Internal Server Error
 
-## 🔄 Database Migrations
+## Database Migrations
 
 The database is automatically initialized on first run with `schema.sql`.
 
@@ -720,7 +720,7 @@ npm start  # Recreates database
 npm run seed  # Optional: Populate with test data
 ```
 
-## 📝 Environment Variables Reference
+## Environment Variables Reference
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -735,12 +735,11 @@ npm run seed  # Optional: Populate with test data
 | EMAIL_USER | No | - | Email username |
 | EMAIL_PASSWORD | No | - | Email password |
 
-
-## 👥 Authors
+## Authors
 
 Team Twisted Minds
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 Built with modern Node.js best practices and industry-standard security measures.
 

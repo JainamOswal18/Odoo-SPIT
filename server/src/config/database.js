@@ -24,6 +24,6 @@ db.pragma("foreign_keys = ON");
 // Set WAL mode for better performance
 db.pragma("journal_mode = WAL");
 
-console.log("✅ Connected to SQLite database");
+console.log("Connected to SQLite database");
 
 export default db;
