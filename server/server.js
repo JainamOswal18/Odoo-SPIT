@@ -14,6 +14,6 @@ app.listen(config.port, () => {
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {
-    console.error('❌ Unhandled Promise Rejection:', err);
+    console.error('Unhandled Promise Rejection:', err);
     process.exit(1);
 });

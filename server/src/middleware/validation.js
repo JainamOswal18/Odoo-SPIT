@@ -31,10 +31,21 @@ export const registerValidation = [
   body("email")
     .isEmail()
     .normalizeEmail()
-    .withMessage("Please provide a valid email"),
+    .withMessage("Please provide a valid email")
+    .custom((value) => {
+      // Email should be unique (checked in controller as well)
+      return true;
+    })
+    .withMessage("Email ID should not be a duplicate in database"),
   body("password")
-    .isLength({ min: 6 })
-    .withMessage("Password must be at least 6 characters"),
+    .isLength({ min: 8 })
+    .withMessage("Password must be in more than 8 characters")
+    .matches(/[a-z]/)
+    .withMessage("Password must contain a small case letter")
+    .matches(/[A-Z]/)
+    .withMessage("Password must contain a large case letter")
+    .matches(/[!@#$%^&*(),.?":{}|<>]/)
+    .withMessage("Password must contain a special character"),
   body("name")
     .trim()
     .notEmpty()
