@@ -3,8 +3,8 @@ import { authAPI } from '../services/api';
 import type { User, AuthState } from '../types/types';
 
 interface AuthContextType extends AuthState {
-    login: (email: string, password: string) => Promise<void>;
-    signup: (name: string, email: string, password: string) => Promise<void>;
+    login: (login_id: string, password: string) => Promise<void>;
+    signup: (login_id: string, name: string, email: string, password: string, mobile?: string, role?: string) => Promise<void>;
     logout: () => void;
     resetPassword: (email: string) => Promise<{ otp?: string }>;
     verifyOTP: (email: string, otp: string) => Promise<void>;
@@ -39,6 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     const userData = response.data;
                     const user: User = {
                         id: String(userData.id),
+                        login_id: userData.login_id,
                         name: userData.name,
                         email: userData.email,
                         mobile: userData.mobile,
@@ -66,17 +67,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         checkAuth();
     }, []);
 
-    const login = async (email: string, password: string) => {
+    const login = async (login_id: string, password: string) => {
         setAuthState(prev => ({ ...prev, isLoading: true }));
 
         try {
-            const response = await authAPI.login(email, password);
+            const response = await authAPI.login(login_id, password);
             const { token, user: userData } = response.data;
 
             localStorage.setItem('token', token);
 
             const user: User = {
                 id: String(userData.id),
+                login_id: userData.login_id,
                 name: userData.name,
                 email: userData.email,
                 mobile: userData.mobile,
@@ -95,17 +97,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const signup = async (name: string, email: string, password: string) => {
+    const signup = async (login_id: string, name: string, email: string, password: string, mobile?: string, role?: string) => {
         setAuthState(prev => ({ ...prev, isLoading: true }));
 
         try {
-            const response = await authAPI.register(email, password, name);
+            const response = await authAPI.register(login_id, email, password, name, mobile, role);
             const { token, user: userData } = response.data;
 
             localStorage.setItem('token', token);
 
             const user: User = {
                 id: String(userData.id),
+                login_id: userData.login_id,
                 name: userData.name,
                 email: userData.email,
                 mobile: userData.mobile,
@@ -165,6 +168,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const userData = response.data;
             const user: User = {
                 id: String(userData.id),
+                login_id: userData.login_id,
                 name: userData.name,
                 email: userData.email,
                 mobile: userData.mobile,

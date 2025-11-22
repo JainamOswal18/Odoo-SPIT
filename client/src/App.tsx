@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LenisProvider } from './components/LenisProvider';
 import { MainLayout } from './components/layout/MainLayout';
 import { AuthPage } from './pages/auth/AuthPage';
 import { ForgotPassword } from './pages/auth/ForgotPassword';
@@ -14,6 +15,7 @@ import { MoveHistory } from './pages/MoveHistory';
 import { Settings } from './pages/Settings';
 import { Profile } from './pages/Profile';
 import { Spinner } from './components/ui/Spinner';
+import { hasPermission } from './utils/permissions';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -53,10 +55,47 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return isAuthenticated ? <Navigate to="/dashboard" /> : <>{children}</>;
 };
 
+// Route that requires specific permission
+interface ManagerRouteProps {
+  children: React.ReactNode;
+  permission: string;
+}
+
+const ManagerRoute: React.FC<ManagerRouteProps> = ({ children, permission }) => {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh'
+      }}>
+        <Spinner size="large" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" />;
+  }
+
+  // Check if user has the required permission
+  const hasRequiredPermission = hasPermission(user?.role, permission as keyof ReturnType<typeof import('./utils/permissions').getPermissions>);
+
+  if (!hasRequiredPermission) {
+    return <Navigate to="/dashboard" />;
+  }
+
+  return <>{children}</>;
+};
+
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <LenisProvider>
         <Routes>
           <Route path="/login" element={
             <PublicRoute>
@@ -115,11 +154,11 @@ function App() {
           } />
 
           <Route path="/adjustments" element={
-            <ProtectedRoute>
+            <ManagerRoute permission="canAdjustStock">
               <MainLayout>
                 <Adjustments />
               </MainLayout>
-            </ProtectedRoute>
+            </ManagerRoute>
           } />
 
           <Route path="/move-history" element={
@@ -131,11 +170,11 @@ function App() {
           } />
 
           <Route path="/settings" element={
-            <ProtectedRoute>
+            <ManagerRoute permission="canAccessSettings">
               <MainLayout>
                 <Settings />
               </MainLayout>
-            </ProtectedRoute>
+            </ManagerRoute>
           } />
 
           <Route path="/profile" element={
@@ -149,6 +188,7 @@ function App() {
           <Route path="/" element={<Navigate to="/dashboard" />} />
           <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
+        </LenisProvider>
       </AuthProvider>
     </BrowserRouter>
   );

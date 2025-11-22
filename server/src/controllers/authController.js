@@ -12,23 +12,39 @@ import { sendOTPEmail, sendWelcomeEmail } from '../utils/emailService.js';
 */
 
 export const register = asyncHandler(async (req, res) => {
-    const { email, password, name } = req.body;
-    // Check if user exists
-    const checkStmt = db.prepare('SELECT id FROM users WHERE email = ?');
-    const existingUser = checkStmt.get(email);
-    if (existingUser) {
+    const { login_id, email, password, name, mobile, role } = req.body;
+
+    // Validate role if provided
+    const validRoles = ['warehouse_staff', 'inventory_manager'];
+    const userRole = role && validRoles.includes(role) ? role : 'warehouse_staff';
+
+    // Check if login_id already exists
+    const checkLoginStmt = db.prepare('SELECT id FROM users WHERE login_id = ?');
+    const existingLoginId = checkLoginStmt.get(login_id);
+    if (existingLoginId) {
+        return res.status(400).json({
+            success: false,
+            message: 'Login ID already taken. Please choose a different one.'
+        });
+    }
+
+    // Check if email already exists
+    const checkEmailStmt = db.prepare('SELECT id FROM users WHERE email = ?');
+    const existingEmail = checkEmailStmt.get(email);
+    if (existingEmail) {
         return res.status(400).json({
             success: false,
             message: 'User already exists with this email'
         });
     }
+
     // Hash password
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
-    // Create user
-    const insertStmt = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)');
 
-    const result = insertStmt.run(email, passwordHash, name);
+    // Create user with login_id, role and mobile
+    const insertStmt = db.prepare('INSERT INTO users (login_id, email, password_hash, name, mobile, role) VALUES (?, ?, ?, ?, ?, ?)');
+    const result = insertStmt.run(login_id, email, passwordHash, name, mobile || null, userRole);
 
     // Send welcome email (non-blocking)
     sendWelcomeEmail(email, name).catch(err =>
@@ -44,9 +60,11 @@ export const register = asyncHandler(async (req, res) => {
             token,
             user: {
                 id: result.lastInsertRowid,
+                login_id,
                 email,
                 name,
-                role: 'user'
+                mobile: mobile || null,
+                role: userRole
             },
         },
     });
@@ -59,14 +77,14 @@ export const register = asyncHandler(async (req, res) => {
 @access Public
 */
 export const login = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-    // Get user
-    const stmt = db.prepare('SELECT * FROM users WHERE email = ?');
-    const user = stmt.get(email);
+    const { login_id, password } = req.body;
+    // Get user by login_id
+    const stmt = db.prepare('SELECT * FROM users WHERE login_id = ?');
+    const user = stmt.get(login_id);
     if (!user) {
         return res.status(401).json({
             success: false,
-            message: 'Invalid credentials'
+            message: 'Invalid login ID or password'
         });
     }
     // Check password
@@ -74,7 +92,7 @@ export const login = asyncHandler(async (req, res) => {
     if (!isMatch) {
         return res.status(401).json({
             success: false,
-            message: 'Invalid credentials'
+            message: 'Invalid login ID or password'
         });
     }
     // Generate token
@@ -204,5 +222,94 @@ export const resetPassword = asyncHandler(async (req, res) => {
     res.json({
         success: true,
         message: 'Password reset successfully',
+    });
+});
+
+
+/**
+@route PUT /api/auth/profile
+@desc Update user profile
+@access Private
+*/
+export const updateProfile = asyncHandler(async (req, res) => {
+    const { name, mobile } = req.body;
+    const userId = req.user.id;
+
+    // Build update query dynamically based on provided fields
+    const updates = [];
+    const values = [];
+
+    if (name !== undefined) {
+        updates.push('name = ?');
+        values.push(name);
+    }
+    if (mobile !== undefined) {
+        updates.push('mobile = ?');
+        values.push(mobile);
+    }
+
+    if (updates.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'No fields to update'
+        });
+    }
+
+    values.push(userId);
+    const updateStmt = db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`);
+    updateStmt.run(...values);
+
+    // Fetch updated user
+    const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
+    const updatedUser = stmt.get(userId);
+
+    res.json({
+        success: true,
+        message: 'Profile updated successfully',
+        data: sanitizeUser(updatedUser)
+    });
+});
+
+
+/**
+@route PUT /api/auth/change-password
+@desc Change password (when logged in)
+@access Private
+*/
+export const changePassword = asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const userId = req.user.id;
+
+    // Get user with password
+    const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
+    const user = stmt.get(userId);
+
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: 'User not found'
+        });
+    }
+
+    // Verify current password
+    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!isMatch) {
+        return res.status(400).json({
+            success: false,
+            message: 'Current password is incorrect'
+        });
+    }
+
+    // Hash new password
+    const salt = await bcrypt.genSalt(12);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+
+    // Update password
+    const updateStmt = db.prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    updateStmt.run(passwordHash, userId);
+
+    res.json({
+        success: true,
+        message: 'Password changed successfully'
     });
 });

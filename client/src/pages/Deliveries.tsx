@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Check, X, Send, LayoutGrid, List } from 'lucide-react';
+import { Plus, Search, Eye, Check, X, Send, LayoutGrid, List, Lock } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Spinner } from '../components/ui/Spinner';
 import { operationsAPI, warehousesAPI, productsAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { hasPermission } from '../utils/permissions';
 import './Operations.css';
 
 interface Operation {
@@ -46,6 +48,10 @@ interface Product {
 const statusOptions = ['all', 'draft', 'waiting', 'ready', 'done', 'canceled'];
 
 export const Deliveries: React.FC = () => {
+  const { user } = useAuth();
+  const canValidate = hasPermission(user?.role, 'canValidateOperations');
+  const canCancel = hasPermission(user?.role, 'canCancelOperations');
+
   const [operations, setOperations] = useState<Operation[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');

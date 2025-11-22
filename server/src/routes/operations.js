@@ -8,7 +8,7 @@ import {
     cancelOperation,
     getMoveHistory,
 } from '../controllers/operationController.js';
-import { protect } from '../middleware/auth.js';
+import { protect, authorize } from '../middleware/auth.js';
 import {
     createOperationValidation,
     updateOperationValidation,
@@ -21,7 +21,7 @@ import {
 const router = express.Router();
 
 
-// Move history
+// Move history - all authenticated users can view
 router.get('/move-history', protect, paginationValidation, searchValidation,
     getMoveHistory);
 
@@ -30,8 +30,10 @@ router.post('/', protect, createOperationValidation, createOperation);
 router.get('/', protect, paginationValidation, searchValidation, getOperations);
 router.get('/:id', protect, idParamValidation, getOperation);
 router.put('/:id', protect, updateOperationValidation, updateOperation);
-router.post('/:id/validate', protect, idParamValidation, validateOperation);
-router.post('/:id/cancel', protect, idParamValidation, cancelOperation);
+
+// Validate and Cancel - only managers and admins
+router.post('/:id/validate', protect, authorize('inventory_manager', 'admin'), idParamValidation, validateOperation);
+router.post('/:id/cancel', protect, authorize('inventory_manager', 'admin'), idParamValidation, cancelOperation);
 
 
 export default router;

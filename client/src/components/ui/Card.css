@@ -1,19 +1,19 @@
 .card {
     background-color: var(--color-bg-primary);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-2xl);
     overflow: hidden;
     transition: all var(--transition-base);
 }
 
 .card-default {
     border: 1px solid var(--color-border-light);
+    box-shadow: var(--shadow-sm);
 }
 
 .card-glass {
     background: var(--glass-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
 }
@@ -21,6 +21,7 @@
 .card-hoverable:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
+    border-color: var(--color-primary-100);
 }
 
 .card-clickable {
@@ -28,18 +29,18 @@
 }
 
 .card-header {
-    padding: var(--spacing-5) var(--spacing-6);
+    padding: var(--spacing-5) var(--spacing-5);
     border-bottom: 1px solid var(--color-border-light);
-    font-weight: var(--font-weight-semibold);
-    font-size: var(--font-size-lg);
+    font-weight: 600;
+    font-size: 1rem;
 }
 
 .card-body {
-    padding: var(--spacing-6);
+    padding: var(--spacing-5);
 }
 
 .card-footer {
-    padding: var(--spacing-4) var(--spacing-6);
+    padding: var(--spacing-4) var(--spacing-5);
     border-top: 1px solid var(--color-border-light);
-    background-color: var(--color-bg-tertiary);
+    background-color: var(--color-bg-secondary);
 }
