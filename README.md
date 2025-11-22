@@ -35,6 +35,8 @@ StockMaster is a modern web application designed to streamline warehouse operati
 - User profile management
 - Session persistence across browser refreshes
 
+<img width="552" height="648" alt="Screenshot From 2025-11-22 15-17-30" src="https://github.com/user-attachments/assets/f61bb3c8-8219-4478-b41d-c119102b2b2d" />
+
 ## Tech Stack
 
 ### Frontend (Client)
@@ -176,7 +178,7 @@ StockMaster/
 #### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/JainamOswal18/Odoo-SPIT.git
 cd StockMaster_Team-Twisted-Minds
 ```
 
