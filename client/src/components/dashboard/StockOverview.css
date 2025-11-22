@@ -1,0 +1,114 @@
+.stock-overview-card {
+    grid-column: span 2;
+}
+
+.stock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-5);
+    padding-bottom: var(--spacing-4);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.stock-header h3 {
+    font-size: var(--font-size-xl);
+    color: var(--color-primary-700);
+    /* Matches the red/primary tone in sketch */
+    font-weight: var(--font-weight-bold);
+    margin: 0;
+}
+
+.stock-search {
+    position: relative;
+}
+
+.stock-search-icon {
+    position: absolute;
+    left: var(--spacing-3);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-tertiary);
+}
+
+.stock-search input {
+    padding: var(--spacing-2) var(--spacing-3) var(--spacing-2) var(--spacing-9);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    width: 200px;
+    transition: all var(--transition-fast);
+}
+
+.stock-search input:focus {
+    border-color: var(--color-primary-500);
+    outline: none;
+    width: 240px;
+}
+
+.stock-table-container {
+    overflow-x: auto;
+}
+
+.stock-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.stock-table th {
+    text-align: left;
+    padding: var(--spacing-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.stock-table td {
+    padding: var(--spacing-4) var(--spacing-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    border-bottom: 1px dashed var(--color-border);
+    /* Dashed lines as per sketch */
+}
+
+.stock-table tr:last-child td {
+    border-bottom: none;
+}
+
+.product-name {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-primary-700);
+}
+
+.action-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    padding: var(--spacing-1);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.action-btn:hover {
+    color: var(--color-primary-600);
+    background-color: var(--color-primary-50);
+}
+
+.stock-footer {
+    margin-top: var(--spacing-4);
+    text-align: center;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    font-style: italic;
+}
+
+@media (max-width: 1024px) {
+    .stock-overview-card {
+        grid-column: span 1;
+    }
+}

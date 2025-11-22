@@ -12,7 +12,7 @@ interface KPICardProps {
         value: number;
         isPositive: boolean;
     };
-    color?: 'primary' | 'success' | 'warning' | 'error';
+    color?: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'secondary';
 }
 
 export const KPICard: React.FC<KPICardProps> = ({

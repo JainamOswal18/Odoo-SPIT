@@ -74,3 +74,13 @@
     background: linear-gradient(135deg, var(--color-error-50), var(--color-error-100));
     color: var(--color-error-700);
 }
+
+.kpi-icon-info {
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    color: #0284c7;
+}
+
+.kpi-icon-secondary {
+    background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    color: #4b5563;
+}
